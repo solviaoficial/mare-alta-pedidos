@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maré Alta Pedidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, sunny, effortless: a customer on the sand with wet hands and sun on the screen
+   IDEA the kiosk's own menu card, carried to the guarda-sol
+   PICTURE the sea-teal hero card with the account total, then the menu itself
+   COLOUR sand page, deep sea teal, sunset orange for the order button, WhatsApp green for alerts
+   TYPE Baloo 2 + Nunito Sans
+   LAYOUT one phone-width column; on desktop the same column centred on a sand field */
+:root{color-scheme:light dark;--bg:light-dark(#fff7ea,#0e1719);--app:light-dark(#fffdf8,#131d20);--ink:light-dark(#13262b,#eaf3f1);--mute:light-dark(#5b6a6c,#a3b6b5);--card:light-dark(#fff,#1a272b);--line:light-dark(#efe2c8,#2a3c40);--deep:light-dark(#0b6b7f,#22a7bb);--sun:#ff7a1a;--wa:#1f9d5c;--go:light-dark(#1b9a5a,#2fbf77);--sh:0 1px 2px rgba(19,38,43,.05),0 10px 28px -14px rgba(19,38,43,.3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(160deg,color-mix(in srgb,#13a0a8 14%,var(--bg)),var(--bg) 55%,color-mix(in srgb,#ffb21f 12%,var(--bg)));color:var(--ink);font:16px/1.5 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
+button,input{font-family:inherit}
+svg{display:block}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{position:relative;max-width:440px;margin:0 auto;min-height:100%;background:var(--app);display:flex;flex-direction:column}
+@media(min-width:520px){body{padding:24px 0}.app{min-height:calc(100% - 48px);border-radius:32px;box-shadow:0 30px 70px -30px rgba(0,0,0,.45);overflow:clip}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--app) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(120deg,#0a5f72,#13a0a8);display:grid;place-items:center;flex:none}
+.brand b{display:block;font:800 18px/1.1 'Baloo 2',system-ui,sans-serif}
+.brand small{display:block;font-size:13px;color:var(--mute)}
+.pill{margin-left:auto;font-size:13px;font-weight:800;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--deep) 12%,transparent);color:var(--deep);white-space:nowrap}
+.main{flex:1;padding:14px 16px 24px}
+.ban{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:30;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:18px;background:#fff;color:#13262b;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.35;transform:translateY(-140%);transition:transform .35s;visibility:hidden;border:0;text-align:left;cursor:pointer;width:auto}
+.ban.show{transform:none;visibility:visible}
+.ai{flex:none;width:32px;height:32px;border-radius:10px;background:#0b6b7f;color:#fff;display:grid;place-items:center;font:800 12px 'Nunito Sans',system-ui,sans-serif}
+.ai.wa{background:var(--wa)}
+.ai svg{width:19px;height:19px}
+.nb{display:grid;gap:1px;flex:1}
+.nh{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.nh small{color:#5b6a6c}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);width:min(408px,calc(100% - 32px));background:var(--ink);color:var(--app);padding:11px 14px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="app" id="app">
+  <header class="top">
+    <span class="logo"><svg width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 15a14 11 0 0 1 28 0z" fill="#fff"/><path d="M10.5 15a6.5 11 0 0 1 13 0z" fill="#ffb21f"/><path d="M17 4v26" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <div class="brand"><b>Maré Alta</b><small>Quiosque · Praia</small></div>
+    <span class="pill">Guarda-sol A3</span>
+  </header>
+  <button class="ban" id="ban" data-act="banopen"></button>
+  <main class="main" id="main"></main>
+  <div id="bar"></div>
+  <div id="sheet"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<style>
+.welcome{display:grid;gap:12px;justify-items:center;text-align:center;padding:36px 8px 10px}
+.wlogo{width:84px;height:84px;border-radius:26px;background:linear-gradient(120deg,#0a5f72,#13a0a8);display:grid;place-items:center;box-shadow:var(--sh)}
+.welcome h1{margin:8px 0 0;font:800 32px/1.05 'Baloo 2',system-ui,sans-serif;letter-spacing:-.01em}
+.welcome p{margin:0;color:var(--mute)}
+.form{display:grid;gap:8px;width:100%;margin-top:18px;text-align:left}
+.form label{font-weight:800}
+.form input,.chatf input{font:16px 'Nunito Sans',system-ui,sans-serif;min-height:52px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.form input:focus{border-color:var(--deep);outline:none}
+.big{min-height:54px;border:0;border-radius:16px;background:var(--deep);color:#fff;font:800 17px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;width:100%}
+.big.sun{background:var(--sun);color:#1d0e00}
+.big.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.big:disabled{background:var(--line);color:var(--mute);cursor:default}
+.fine{font-size:13px;color:var(--mute);margin:0}
+.share{display:grid;gap:10px;padding:18px 0 6px}
+.share h2{margin:0;font:800 26px/1.1 'Baloo 2',system-ui,sans-serif}
+.share>p{margin:0;color:var(--mute)}
+.bic{width:52px;height:52px;border-radius:18px;background:color-mix(in srgb,var(--deep) 12%,transparent);color:var(--deep);display:grid;place-items:center}
+.bic svg{width:28px;height:28px}
+.bic.ok{background:color-mix(in srgb,var(--go) 16%,transparent);color:var(--go)}
+.bic.wa{background:color-mix(in srgb,var(--wa) 14%,transparent);color:var(--wa)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt b{display:block;font-size:16px}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.opt.on{border-color:var(--deep);background:color-mix(in srgb,var(--deep) 7%,var(--card))}
+.opt .amt{margin-left:auto;font:800 18px 'Baloo 2',system-ui,sans-serif;white-space:nowrap}
+.ck{width:26px;height:26px;border-radius:9px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.opt.on .ck{background:var(--deep);border-color:var(--deep)}
+.opt.on .ck::after{content:'';width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.avs{display:flex}
+.av{width:30px;height:30px;border-radius:50%;background:var(--c,#0b6b7f);color:#fff;font:800 13px/30px 'Nunito Sans',system-ui,sans-serif;text-align:center;border:2px solid var(--card);margin-left:-8px;flex:none}
+.avs .av:first-child{margin-left:0}
+</style>
+
+<style>
+.hero{background:linear-gradient(125deg,#0a5f72,#0f8a9c 60%,#13a0a8);color:#fff;border-radius:24px;padding:16px;display:grid;gap:12px;box-shadow:var(--sh)}
+.hrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}
+.hero small{display:block;font-size:14px;opacity:.9}
+.hero h2{margin:2px 0 0;font:800 26px/1.05 'Baloo 2',system-ui,sans-serif}
+.hamt{text-align:right}
+.hamt b{display:block;font:800 30px/1 'Baloo 2',system-ui,sans-serif;white-space:nowrap}
+.hsplit{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:16px;padding:8px 10px;border:0;color:#fff;text-align:left;cursor:pointer;width:100%;font:600 14px/1.3 'Nunito Sans',system-ui,sans-serif}
+.hsplit .av{--c:rgba(255,255,255,.25);border-color:transparent}
+.hsplit b{font-weight:800}
+.hsplit span.go{margin-left:auto;font-weight:800;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.wacta{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 14px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--wa) 35%,transparent);background:color-mix(in srgb,var(--wa) 9%,var(--card));color:var(--ink);text-align:left;cursor:pointer}
+.wacta>svg{width:30px;height:30px;color:var(--wa);flex:none}
+.wacta b{display:block;font-size:15px}
+.wacta small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.wacta.on{background:var(--card);border-color:var(--line)}
+.trk{margin-top:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);display:grid;gap:8px}
+.trk .tt{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px}
+.trk .tt small{color:var(--mute);font-weight:600;white-space:nowrap}
+.trk p{margin:0;font-size:13px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.steps i{height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--go)}
+.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:12px;font-weight:700;color:var(--mute)}
+.sl .on{color:var(--go)}
+.cats{position:sticky;top:59px;z-index:3;display:flex;gap:8px;margin:18px -16px 4px;padding:10px 16px;background:var(--app);overflow-x:auto}
+.cat{flex:none;min-height:42px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:800 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+.cat.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.it{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.th{width:60px;height:60px;border-radius:18px;background:var(--c);display:grid;place-items:center;color:#fff}
+.th svg{width:30px;height:30px}
+.it b{display:block;font-size:16px;line-height:1.25}
+.it small{display:block;color:var(--mute);font-size:13px}
+.pr{font-weight:800;font-size:15px;white-space:nowrap;margin-top:2px;display:block}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:42px;height:42px;border-radius:50%;border:0;background:var(--deep);color:#fff;font:800 22px/1 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+.stp button.m{background:var(--line);color:var(--ink)}
+.stp span{min-width:18px;text-align:center;font-weight:800}
+#bar{position:sticky;bottom:0;z-index:6}
+.bar{display:grid;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--app) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+.sb svg{width:18px;height:18px}
+.sb:disabled{opacity:.6;cursor:default}
+.cartb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 0 10px}
+.cartb .q{background:rgba(0,0,0,.14);border-radius:10px;min-width:34px;height:34px;display:grid;place-items:center}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-end;background:rgba(5,20,25,.5);animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sh{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--app);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shh h3{margin:0;font:800 24px/1.1 'Baloo 2',system-ui,sans-serif}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:800 22px/1 system-ui,sans-serif;cursor:pointer;flex:none}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ci b{font-size:15px}
+.ci .v{font-weight:800;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.tot b{font:800 28px/1 'Baloo 2',system-ui,sans-serif;white-space:nowrap}
+.acc{border:1.5px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:8px;background:var(--card)}
+.acc.me{border-color:var(--deep);background:color-mix(in srgb,var(--deep) 6%,var(--card))}
+.acch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acch b{font-size:16px}
+.acch .tag{font-size:12px;font-weight:800;color:var(--deep);background:color-mix(in srgb,var(--deep) 14%,transparent);padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;display:inline-block}
+.acch span.v{font:800 20px 'Baloo 2',system-ui,sans-serif;white-space:nowrap}
+.pp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;font-size:14px;align-items:baseline}
+.pp .n{font-weight:800}
+.pp .i{color:var(--mute);font-size:13px}
+.pp .v{white-space:nowrap}
+.wap{background:light-dark(#f1ebe0,#14201f);border-radius:20px;padding:14px;display:grid;gap:8px}
+.wab{justify-self:end;max-width:86%;background:light-dark(#d4f1d9,#1f5a44);border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:15px}
+.wab small{display:block;text-align:right;font-size:12px;opacity:.7}
+.wah{display:flex;align-items:center;gap:10px;font-size:14px}
+.wah b{display:block}
+.wah small{color:var(--mute)}
+.done{display:grid;gap:12px;justify-items:center;text-align:center;padding:48px 8px 10px}
+.done h1{margin:6px 0 0;font:800 34px/1.05 'Baloo 2',system-ui,sans-serif}
+.done p{margin:0;color:var(--mute)}
+.rcpt{width:100%;background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh);text-align:left;display:grid;gap:6px}
+.wait{margin-top:12px;display:flex;gap:12px;align-items:center;background:color-mix(in srgb,#2f6bf0 9%,var(--card));border:1.5px solid color-mix(in srgb,#2f6bf0 30%,transparent);border-radius:18px;padding:12px 14px}
+.wait b{display:block}
+.wait small{color:var(--mute);font-size:13px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid color-mix(in srgb,#2f6bf0 25%,transparent);border-top-color:#2f6bf0;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<script>
+{
+const MIN=60000;
+const IC={
+  drink:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14l-1.6 16.2A2 2 0 0 1 15.4 21H8.6a2 2 0 0 1-2-1.8zm2.2 2 .4 4h8.8l.4-4z"/></svg>',
+  plate:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 13h18a9 9 0 0 1-18 0zm9-9a2 2 0 0 1 2 2v.2A8 8 0 0 1 19.9 11H4.1A8 8 0 0 1 10 6.2V6a2 2 0 0 1 2-2z"/></svg>',
+  ice:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a6 6 0 0 1 6 6v6H6V8a6 6 0 0 1 6-6zm-1 14h2v6h-2z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5z"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0z"/></svg>',
+  bill:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z"/></svg>',
+  ppl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-4 3.6-6 8-6s8 2 8 6zm16.5 0c0-2-.7-3.6-2-4.7 4 .1 7.5 1.6 7.5 4.7z"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.2 13.6 6.4-6.4-1.4-1.4-5 5-2.4-2.4L7 11.8z"/></svg>'
+};
+const MENU=[
+ {cat:'Bebidas',ic:'drink',c:'#0f8a9c',items:[['cer','Cerveja lata 350 ml','Trincando de gelada',9],['coco','Água de coco','Na própria fruta',10],['cai','Caipirinha de limão','Cachaça, limão e açúcar',22],['ref','Refrigerante lata','Coca, Guaraná ou Fanta',7],['agua','Água mineral 500 ml','Com ou sem gás',5]]},
+ {cat:'Porções',ic:'plate',c:'#e8862c',items:[['isca','Isca de peixe','Serve 2 a 3 pessoas',68],['cam','Camarão alho e óleo','400 g, com limão',89],['bat','Batata frita','Com cheddar e bacon',38],['cal','Calabresa acebolada','Acompanha pão',45],['pas','Pastel de queijo','4 unidades',32]]},
+ {cat:'Doces',ic:'ice',c:'#c2457a',items:[['acai','Açaí 300 ml','Com banana e granola',22],['pic','Picolé de fruta','Limão, morango ou coco',8]]}
+];
+const IT={};MENU.forEach(m=>m.items.forEach(([id,n,d,p])=>{IT[id]={id,n,d,p,c:m.c,ic:m.ic}}));
+const AVC=['#0b6b7f','#e8862c','#7b5cd6','#c2457a','#1b9a5a','#2f6bf0'];
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const d=Math.round((Date.now()-t)/MIN);return d<1?'agora':`há ${d} min`};
+const tot=it=>Object.entries(it).reduce((s,[k,q])=>s+IT[k].p*q,0);
+const cnt=it=>Object.values(it).reduce((s,q)=>s+q,0);
+const gName=ps=>{const n=ps.map(p=>p.name);return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' e '+n[n.length-1]};
+
+let pSeq=3,gSeq=2,nextN=148;
+let people=[{id:'p1',name:'Ana',g:1,c:AVC[0]},{id:'p2',name:'Bruno',g:1,c:AVC[1]},{id:'p3',name:'Carla',g:2,c:AVC[2]}];
+let lines=[{k:'coco',q:1,p:'p1'},{k:'cai',q:2,p:'p1'},{k:'bat',q:1,p:'p2'},{k:'coco',q:1,p:'p3'}];
+let orders=[{n:145,p:'p1',items:{cai:2},t:Date.now()-60000,st:1}];
+let me=null,view='name',cart={},cat=0,sel=[],sheet=null,wa=false,waNum='',billReq=null,called=false,pendingName='';
+const pOf=id=>people.find(p=>p.id===id);
+const mates=()=>people.filter(p=>p.g===me.g);
+const itemsOf=ids=>{const o={};for(const l of lines)if(!ids||ids.includes(l.p))o[l.k]=(o[l.k]||0)+l.q;return o};
+const totP=ids=>tot(itemsOf(ids));
+const groups=()=>{const m=new Map();for(const p of people){if(!m.has(p.g))m.set(p.g,[]);m.get(p.g).push(p)}return[...m.values()]};
+const av=p=>`<span class="av" style="--c:${p.c}">${esc(p.name[0])}</span>`;
+
+function toast(x){const t=$('toast');t.textContent=x;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800)}
+function notify(x,open){
+  const b=$('ban');b.innerHTML=`<span class="ai${wa?' wa':''}">${wa?IC.wa:'MA'}</span><span class="nb"><span class="nh"><b>Maré Alta</b><small>${wa?'WhatsApp · ':''}agora</small></span><span>${esc(x)}</span></span>`;b.dataset.open=open||'';
+  b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),4500);
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+}
+
+function vName(){
+  return `<div class="welcome"><span class="wlogo"><svg width="50" height="50" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 15a14 11 0 0 1 28 0z" fill="#fff"/><path d="M10.5 15a6.5 11 0 0 1 13 0z" fill="#ffb21f"/><path d="M17 4v26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M4 31c4-2 8-2 13 0s9 2 13 0" stroke="#ffe2a3" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span><h1>Bem-vindo ao Maré Alta</h1><p>Você está no guarda-sol A3</p>
+  <form class="form" data-form="name"><label for="nm">Qual é o seu nome?</label><input id="nm" name="v" maxlength="20" placeholder="Seu nome" autocomplete="given-name" required><button class="big">Entrar</button></form><p class="fine">Sem cadastro e sem senha.</p></div>`;
+}
+function vShare(first){
+  const G=groups().map(ps=>ps.filter(p=>p!==me)).filter(ps=>ps.length);
+  const all=G.flat();
+  return `<div class="share"><span class="bic">${IC.ppl}</span><h2>${first?`${esc(gName(all))} já ${all.length>1?'estão':'está'} aqui`:'Com quem você divide a conta?'}</h2><p>${first?'Quer dividir a conta com alguém? Marque quem paga junto com você.':'Marque quem paga junto com você. O que cada um já pediu vai junto.'}</p>`+
+    G.map(ps=>{const g=ps[0].g,on=sel.includes(g);return `<button class="opt${on?' on':''}" data-act="tg" data-g="${g}" aria-pressed="${on}"><span class="ck"></span><span class="avs">${ps.map(av).join('')}</span><span><b>${esc(gName(ps))}</b><small>${ps.length>1?`${ps.length} celulares juntos`:'1 celular'}</small></span></button>`}).join('')+
+    `<p class="fine">Sem marcar ninguém, a sua conta fica separada.</p></div>`;
+}
+function vMenu(){
+  const my=mates(),ids=my.map(p=>p.id),others=my.filter(p=>p!==me),mt=totP(ids);
+  let h=`<section class="hero"><div class="hrow"><div><small>Olá, ${esc(me.name)}</small><h2>Guarda-sol A3</h2></div><div class="hamt"><small>${others.length?'Conta de vocês':'Sua conta'}</small><b>${brl(mt)}</b></div></div>
+    <button class="hsplit" data-act="share"><span class="avs">${my.map(av).join('')}</span><span>${others.length?`Dividindo com <b>${esc(gName(others))}</b>`:'<b>Conta só sua</b>'}</span><span class="go">${others.length?'Mudar':'Dividir'}</span></button></section>`;
+  h+=wa?`<button class="wacta on" data-act="wa">${IC.wa}<span><b>Avisos ativos no WhatsApp</b><small>${esc(waNum)} · pedido, conta e recados chegam lá</small></span></button>`
+       :`<button class="wacta" data-act="wa">${IC.wa}<span><b>Receber avisos no WhatsApp</b><small>Saiba quando o pedido sair, mesmo com o site fechado</small></span></button>`;
+  if(billReq)h+=`<div class="wait"><span class="spin"></span><div><b>Conta pedida · ${brl(billReq.v)}</b><small>O garçom já está levando a maquininha. Pix ou cartão.</small></div></div>`;
+  h+=orders.filter(o=>ids.includes(o.p)&&o.st<3).map(o=>`<div class="trk"><div class="tt"><span>Pedido #${o.n}${o.p!==me.id?` · ${esc(pOf(o.p)?.name||'')}`:''}</span><small>${ago(o.t)}</small></div><p>${Object.entries(o.items).map(([k,q])=>`${q}× ${IT[k].n}`).join(', ')}</p><div class="steps">${[0,1,2].map(i=>`<i class="${i<=o.st?'on':''}"></i>`).join('')}</div><div class="sl">${['Recebido','Preparando','A caminho'].map((x,i)=>`<span class="${i===o.st?'on':''}">${x}</span>`).join('')}</div></div>`).join('');
+  h+=`<nav class="cats">${MENU.map((m,i)=>`<button class="cat${i===cat?' on':''}" data-act="cat" data-i="${i}">${m.cat}</button>`).join('')}</nav>`;
+  h+=MENU[cat].items.map(([id,n,d,p])=>{const q=cart[id]||0;return `<div class="it"><span class="th" style="--c:${MENU[cat].c}">${IC[MENU[cat].ic]}</span><div><b>${n}</b><small>${d}</small><span class="pr">${brl(p)}</span></div><div class="stp">${q?`<button class="m" data-act="sub" data-id="${id}" aria-label="Tirar ${n}">−</button><span>${q}</span>`:''}<button data-act="add" data-id="${id}" aria-label="Adicionar ${n}">+</button></div></div>`}).join('');
+  return h;
+}
+function vPaid(){
+  return `<div class="done"><span class="bic ok">${IC.ok}</span><h1>Conta paga!</h1><p>Obrigado, ${esc(me.name)}. Bom resto de praia.</p><div class="rcpt"><div class="tot"><span>Pago</span><b>${brl(me.paidV||0)}</b></div><p class="fine">${hm(Date.now())} · Guarda-sol A3 · Quiosque Maré Alta</p></div><button class="big" data-act="again">Fazer um novo pedido</button></div>`;
+}
+function barHTML(){
+  if(view==='share')return `<div class="bar"><button class="big" data-act="shareok">${sel.length?'Dividir a conta':'Conta separada, só minha'}</button>${pendingName?'':`<button class="big ghost" data-act="back">Voltar</button>`}</div>`;
+  if(view!=='menu')return '';
+  const n=cnt(cart),my=mates().map(p=>p.id);
+  return `<div class="bar"><div class="r2"><button class="sb" data-act="call"${called?' disabled':''}>${IC.bell}${called?'Garçom avisado':'Chamar garçom'}</button><button class="sb" data-act="conta">${IC.bill}Conta · ${brl(totP(my))}</button></div>${n?`<button class="big sun cartb" data-act="cart"><span class="q">${n}</span><span>Ver pedido</span><span>${brl(tot(cart))}</span></button>`:''}</div>`;
+}
+function sheetHTML(){
+  if(!sheet)return '';
+  let h='';
+  if(sheet==='cart'){
+    const e=Object.entries(cart);
+    h=`<div class="shh"><h3>Seu pedido</h3><button class="x" data-act="close" aria-label="Fechar">×</button></div>`+(e.length?e.map(([k,q])=>`<div class="ci"><div><b>${IT[k].n}</b><div class="fine">${brl(IT[k].p)} cada</div></div><div class="stp"><button class="m" data-act="sub" data-id="${k}" aria-label="Tirar">−</button><span>${q}</span><button data-act="add" data-id="${k}" aria-label="Adicionar">+</button></div><span class="v">${brl(q*IT[k].p)}</span></div>`).join('')+`<div class="tot"><span>Total do pedido</span><b>${brl(tot(cart))}</b></div><p class="fine">Entra na ${mates().length>1?`conta de ${esc(gName(mates()))}`:'sua conta'}. Entregamos aqui no guarda-sol A3.</p><button class="big sun" data-act="send">Enviar pedido</button>`:'<p class="fine">Seu pedido está vazio.</p>');
+  }else if(sheet==='conta'){
+    const G=groups(),my=mates(),ids=my.map(p=>p.id);
+    h=`<div class="shh"><h3>Contas do guarda-sol</h3><button class="x" data-act="close" aria-label="Fechar">×</button></div>`+
+      G.map(ps=>{const mine=ps[0].g===me.g,pids=ps.map(p=>p.id);return `<div class="acc${mine?' me':''}"><div class="acch"><b>${esc(gName(ps))}${mine?'<span class="tag">sua conta</span>':''}</b><span class="v">${brl(totP(pids))}</span></div>${mine?ps.map(p=>{const it=itemsOf([p.id]);return `<div class="pp"><span class="n">${esc(p.name)}</span><span class="i">${Object.keys(it).length?Object.entries(it).map(([k,q])=>`${q}× ${IT[k].n}`).join(', '):'nada ainda'}</span><span class="v">${brl(tot(it))}</span></div>`}).join(''):''}</div>`}).join('')+
+      `<div class="tot"><span>Total do guarda-sol</span><b>${brl(totP())}</b></div>`+
+      (billReq?`<div class="wait" style="margin:0"><span class="spin"></span><div><b>Conta pedida</b><small>O garçom já está a caminho.</small></div></div>`:
+      `<button class="opt" data-act="payg"><span class="bic">${IC.bill}</span><span><b>${my.length>1?'Pagar a nossa conta':'Pagar a minha conta'}</b><small>${esc(gName(my))}</small></span><span class="amt">${brl(totP(ids))}</span></button>${G.length>1?`<button class="opt" data-act="paya"><span class="bic">${IC.ppl}</span><span><b>Pagar o guarda-sol inteiro</b><small>${G.length} contas juntas</small></span><span class="amt">${brl(totP())}</span></button>`:''}<p class="fine">O garçom leva a maquininha. Pix ou cartão.</p>`);
+  }else if(sheet==='wa'){
+    h=wa?`<div class="shh"><h3>WhatsApp</h3><button class="x" data-act="close" aria-label="Fechar">×</button></div><div class="wap"><div class="wah"><span class="ai wa">${IC.wa}</span><div><b>Maré Alta</b><small>conta comercial</small></div></div>${(me.inbox||[]).slice(-5).map(m=>`<div class="wab" style="justify-self:start;background:var(--card);border-radius:14px 14px 14px 4px">${esc(m.x)}<small>${hm(m.t)}</small></div>`).join('')||'<p class="fine">Os avisos aparecem aqui.</p>'}</div><button class="big ghost" data-act="waoff">Parar os avisos</button>`
+      :`<div class="shh"><h3>Avisos no WhatsApp</h3><button class="x" data-act="close" aria-label="Fechar">×</button></div><span class="bic wa">${IC.wa}</span><p style="margin:0">Receba no seu WhatsApp quando o pedido sair, quando a conta for fechada e os recados do quiosque. Pode fechar o site tranquilo.</p><div class="wap"><div class="wah"><span class="ai wa">${IC.wa}</span><div><b>Maré Alta</b><small>mensagem pronta para enviar</small></div></div><div class="wab">Olá! Sou ${esc(me.name)}, do guarda-sol A3. Quero receber os avisos por aqui.</div></div><button class="big" style="background:var(--wa)" data-act="waon">Abrir o WhatsApp e enviar</button>`;
+  }
+  return `<div class="ov" data-act="ovclose"><div class="sh" role="dialog" aria-modal="true"><span class="grab"></span>${h}</div></div>`;
+}
+function render(){
+  const m=$('main');let h;
+  if(view==='name')h=vName();else if(view==='share')h=vShare(!!pendingName);else if(view==='paid')h=vPaid();else h=vMenu();
+  if(m._h!==h){m.innerHTML=h;m._h=h}
+  const b=barHTML();if($('bar')._h!==b){$('bar').innerHTML=b;$('bar')._h=b}
+  const s=sheetHTML();if($('sheet')._h!==s){$('sheet').innerHTML=s;$('sheet')._h=s}
+}
+function inbox(x){if(!me)return;(me.inbox=me.inbox||[]).push({x,t:Date.now()});notify(x)}
+
+function sendOrder(){
+  const n=nextN++,o={n,p:me.id,items:{...cart},t:Date.now(),st:0};
+  for(const[k,q]of Object.entries(cart))lines.push({k,q,p:me.id});
+  orders.push(o);cart={};sheet=null;render();toast(`Pedido #${n} enviado. Vamos levar até o guarda-sol.`);
+  setTimeout(()=>{o.st=1;render();inbox(`Pedido #${n} aceito. Já estamos preparando!`)},7000);
+  setTimeout(()=>{o.st=2;render();inbox(`Pedido #${n} saiu para entrega. Chega em instantes!`)},19000);
+  setTimeout(()=>{o.st=3;render();inbox(`Pedido #${n} entregue. Bom proveito!`)},33000);
+}
+function friendActivity(){
+  if(!me||view==='paid')return;
+  const mm=mates().filter(p=>p!==me),pool=mm.length?mm:people.filter(p=>p!==me);if(!pool.length)return;
+  const p=pool[Math.floor(Math.random()*pool.length)],k=['cer','coco','ref','pic','bat'][Math.floor(Math.random()*5)],q=k==='cer'?2:1;
+  lines.push({k,q,p:p.id});
+  if(p.g===me.g){orders.push({n:nextN++,p:p.id,items:{[k]:q},t:Date.now(),st:0});const o=orders[orders.length-1];notify(`${p.name} pediu ${q}× ${IT[k].n} na conta de vocês.`);setTimeout(()=>{o.st=1;render()},6000);setTimeout(()=>{o.st=2;render()},16000);setTimeout(()=>{o.st=3;render()},28000)}
+  render();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='ovclose'&&e.target!==b)return;
+  switch(a){
+    case'add':cart[id]=(cart[id]||0)+1;break;
+    case'sub':cart[id]--;if(cart[id]<=0)delete cart[id];if(!cnt(cart)&&sheet==='cart')sheet=null;break;
+    case'cat':cat=+b.dataset.i;break;
+    case'cart':sheet='cart';break;
+    case'send':if(cnt(cart))sendOrder();return;
+    case'conta':sheet='conta';break;
+    case'wa':sheet='wa';break;
+    case'waon':wa=true;waNum=`(13) 9••••-${String(1000+Math.floor(Math.random()*9000))}`;sheet=null;render();setTimeout(()=>notify(`Pronto, ${me.name}! Os avisos do guarda-sol A3 vão chegar por aqui.`),1200);return;
+    case'waoff':wa=false;sheet=null;toast('Avisos no WhatsApp desligados.');break;
+    case'close':case'ovclose':sheet=null;break;
+    case'call':called=true;render();toast('Pronto! O garçom já foi avisado.');setTimeout(()=>{inbox('O garçom está indo até você.');called=false;render()},6000);return;
+    case'payg':case'paya':{const ids=a==='payg'?mates().map(p=>p.id):people.map(p=>p.id),v=totP(ids);if(!v){toast('Ainda não tem nada na conta.');return}billReq={ids,v};sheet=null;render();toast(`Conta pedida: ${brl(v)}.`);
+      setTimeout(()=>{lines=lines.filter(l=>!ids.includes(l.p));me.paidV=v;inbox(`Conta fechada: ${brl(v)}. Obrigado e volte sempre!`);people=people.filter(p=>p===me||!ids.includes(p.id));if(!people.includes(me))people.push(me);billReq=null;view='paid';render()},14000);return}
+    case'again':view='menu';me.g=++gSeq;break;
+    case'share':view='share';pendingName='';sel=mates().length>1?[me.g]:[];break;
+    case'tg':{const g=+b.dataset.g,i=sel.indexOf(g);i<0?sel.push(g):sel.splice(i,1);break}
+    case'back':view='menu';break;
+    case'shareok':{
+      const prev=me?mates().filter(p=>p!==me):[];
+      if(pendingName){me={id:'p'+(++pSeq),name:pendingName,g:0,c:AVC[people.length%AVC.length]};people.push(me)}
+      const join=people.filter(p=>p!==me&&sel.includes(p.g));me.g=++gSeq;join.forEach(p=>p.g=me.g);
+      const first=!!pendingName;pendingName='';view='menu';render();
+      toast(join.length?`Pronto! Você divide a conta com ${gName(join)}.`:first?'Pronto! Sua conta é só sua.':'Pronto! Agora sua conta é só sua.');
+      if(first)setTimeout(friendActivity,20000);
+      return}
+    case'banopen':$('ban').classList.remove('show');if(wa)sheet='wa';break;
+    default:return;
+  }
+  render();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;if(f.dataset.form!=='name')return;e.preventDefault();
+  const v=f.elements.v.value.trim().slice(0,20);if(!v)return;
+  pendingName=v[0].toUpperCase()+v.slice(1);sel=[];view='share';render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}});
+setInterval(()=>{if(view==='menu')friendActivity()},55000);
+setInterval(render,30000);
+render();
+}
+</script>
+</body>
+</html>
